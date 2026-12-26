@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="niryo_ned2">
+  <xacro:arg name="controllers_file" default=""/>
+  <xacro:include filename="$(find niryo_ned_description)/urdf/ned2/niryo_ned2_gripper1_n_camera.urdf.xacro"/>
+
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <xacro:macro name="arm_joint" params="n">
+      <joint name="joint_${n}">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+    </xacro:macro>
+    <xacro:arm_joint n="1"/>
+    <xacro:arm_joint n="2"/>
+    <xacro:arm_joint n="3"/>
+    <xacro:arm_joint n="4"/>
+    <xacro:arm_joint n="5"/>
+    <xacro:arm_joint n="6"/>
+    <joint name="joint_base_to_mors_1">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">0.01</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_base_to_mors_2">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">0.01</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(arg controllers_file)</parameters>
+    </plugin>
+    <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+      <parent_link>hand_link</parent_link>
+      <child_model>cube1</child_model>
+      <child_link>link</child_link>
+      <attach_topic>/cube1/attach</attach_topic>
+      <detach_topic>/cube1/detach</detach_topic>
+      <suppress_child_warning>true</suppress_child_warning>
+    </plugin>
+    <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+      <parent_link>hand_link</parent_link>
+      <child_model>cube2</child_model>
+      <child_link>link</child_link>
+      <attach_topic>/cube2/attach</attach_topic>
+      <detach_topic>/cube2/detach</detach_topic>
+      <suppress_child_warning>true</suppress_child_warning>
+    </plugin>
+    <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+      <parent_link>hand_link</parent_link>
+      <child_model>cube3</child_model>
+      <child_link>link</child_link>
+      <attach_topic>/cube3/attach</attach_topic>
+      <detach_topic>/cube3/detach</detach_topic>
+      <suppress_child_warning>true</suppress_child_warning>
+    </plugin>
+  </gazebo>
+</robot>
