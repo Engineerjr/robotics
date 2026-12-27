@@ -1,0 +1,23 @@
+RViz only (view the robot and move its joints with sliders, no physics):
+
+source /opt/ros/lyrical/setup.bash
+ros2 launch ur_description view_ur.launch.py ur_type:=ur3e
+
+
+Gazebo (physics simulation, without RViz):
+
+source /opt/ros/lyrical/setup.bash
+ros2 launch ur_simulation_gz ur_sim_control.launch.py ur_type:=ur3e launch_rviz:=false
+
+Start Gazebo and RViz
+
+ros2 launch ur_simulation_gz ur_sim_control.launch.py ur_type:=ur3e
+
+Move the robot (in a second terminal, from the folder containing ur3_move.py)
+
+source /opt/ros/lyrical/setup.bash
+python3 ur3_move.py
+
+Inverse kinematics with MoveIt
+
+ros2 launch ur_simulation_gz ur_sim_moveit.launch.py ur_type:=ur3e
