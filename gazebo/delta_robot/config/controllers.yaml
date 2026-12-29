@@ -1,0 +1,20 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 500
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    delta_controller:
+      type: forward_command_controller/ForwardCommandController
+
+gz_ros_control:
+  ros__parameters:
+    position_proportional_gain: 0.2
+
+delta_controller:
+  ros__parameters:
+    interface_name: position
+    joints: [shoulder_1, shoulder_2, shoulder_3,
+             elbow_pitch_1, elbow_yaw_1,
+             elbow_pitch_2, elbow_yaw_2,
+             elbow_pitch_3, elbow_yaw_3,
+             platform_x, platform_y, platform_z]

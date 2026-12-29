@@ -1,0 +1,115 @@
+<?xml version="1.0"?>
+<robot name="delta_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Geometry (m). Keep in sync with scripts/delta_kinematics.py -->
+  <xacro:property name="R" value="0.20"/>  <!-- base centre to shoulder -->
+  <xacro:property name="r" value="0.05"/>  <!-- platform centre to wrist -->
+  <xacro:property name="L" value="0.20"/>  <!-- upper arm -->
+  <xacro:property name="l" value="0.45"/>  <!-- forearm -->
+  <xacro:property name="H" value="0.90"/>  <!-- base height -->
+
+  <xacro:macro name="inertial" params="m i xyz:='0 0 0'">
+    <inertial>
+      <origin xyz="${xyz}"/>
+      <mass value="${m}"/>
+      <inertia ixx="${i}" ixy="0" ixz="0" iyy="${i}" iyz="0" izz="${i}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="rod" params="name length radius colour">
+    <link name="${name}">
+      <xacro:inertial m="0.1" i="0.002" xyz="${length/2} 0 0"/>
+      <visual>
+        <origin xyz="${length/2} 0 0" rpy="0 ${pi/2} 0"/>
+        <geometry><cylinder radius="${radius}" length="${length}"/></geometry>
+        <material name="${colour}"/>
+      </visual>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="joint" params="name type parent child axis xyz:='0 0 0' rpy:='0 0 0' lo:=-3.14 hi:=3.14">
+    <joint name="${name}" type="${type}">
+      <parent link="${parent}"/>
+      <child link="${child}"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <axis xyz="${axis}"/>
+      <limit lower="${lo}" upper="${hi}" effort="100" velocity="10"/>
+    </joint>
+  </xacro:macro>
+
+  <material name="grey"><color rgba="0.35 0.35 0.4 1"/></material>
+  <material name="orange"><color rgba="1.0 0.5 0.0 1"/></material>
+  <material name="white"><color rgba="0.9 0.9 0.9 1"/></material>
+
+  <link name="world"/>
+  <link name="base_link">
+    <xacro:inertial m="5.0" i="0.1"/>
+    <visual>
+      <geometry><cylinder radius="${R + 0.04}" length="0.03"/></geometry>
+      <origin xyz="0 0 0.03"/>
+      <material name="grey"/>
+    </visual>
+  </link>
+  <joint name="world_to_base" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${H}"/>
+  </joint>
+
+  <xacro:macro name="arm" params="i phi">
+    <xacro:rod name="upper_${i}" length="${L}" radius="0.018" colour="orange"/>
+    <xacro:joint name="shoulder_${i}" type="revolute" parent="base_link" child="upper_${i}"
+                 axis="0 1 0" xyz="${R*cos(phi)} ${R*sin(phi)} 0" rpy="0 0 ${phi}"/>
+    <link name="elbow_link_${i}"><xacro:inertial m="0.05" i="0.0001"/></link>
+    <xacro:joint name="elbow_pitch_${i}" type="revolute" parent="upper_${i}" child="elbow_link_${i}"
+                 axis="0 1 0" xyz="${L} 0 0"/>
+    <xacro:rod name="forearm_${i}" length="${l}" radius="0.01" colour="white"/>
+    <xacro:joint name="elbow_yaw_${i}" type="revolute" parent="elbow_link_${i}" child="forearm_${i}"
+                 axis="0 0 1"/>
+  </xacro:macro>
+  <xacro:arm i="1" phi="0"/>
+  <xacro:arm i="2" phi="${2*pi/3}"/>
+  <xacro:arm i="3" phi="${4*pi/3}"/>
+
+  <!-- The platform is placed by 3 virtual prismatic joints (URDF cannot close loops) -->
+  <link name="slide_x"><xacro:inertial m="0.05" i="0.0001"/></link>
+  <link name="slide_y"><xacro:inertial m="0.05" i="0.0001"/></link>
+  <link name="platform">
+    <xacro:inertial m="0.2" i="0.0005"/>
+    <visual>
+      <geometry><cylinder radius="${r + 0.01}" length="0.02"/></geometry>
+      <material name="grey"/>
+    </visual>
+  </link>
+  <xacro:joint name="platform_x" type="prismatic" parent="base_link" child="slide_x" axis="1 0 0" lo="-0.3" hi="0.3"/>
+  <xacro:joint name="platform_y" type="prismatic" parent="slide_x" child="slide_y" axis="0 1 0" lo="-0.3" hi="0.3"/>
+  <xacro:joint name="platform_z" type="prismatic" parent="slide_y" child="platform" axis="0 0 1" lo="-0.65" hi="0"/>
+
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware><plugin>gz_ros2_control/GazeboSimSystem</plugin></hardware>
+    <xacro:macro name="rc" params="name init">
+      <joint name="${name}">
+        <command_interface name="position"/>
+        <state_interface name="position"><param name="initial_value">${init}</param></state_interface>
+        <state_interface name="velocity"/>
+      </joint>
+    </xacro:macro>
+    <xacro:rc name="shoulder_1" init="0.6571"/>
+    <xacro:rc name="shoulder_2" init="0.6571"/>
+    <xacro:rc name="shoulder_3" init="0.6571"/>
+    <xacro:rc name="elbow_pitch_1" init="1.6692"/>
+    <xacro:rc name="elbow_yaw_1" init="0.0"/>
+    <xacro:rc name="elbow_pitch_2" init="1.6692"/>
+    <xacro:rc name="elbow_yaw_2" init="0.0"/>
+    <xacro:rc name="elbow_pitch_3" init="1.6692"/>
+    <xacro:rc name="elbow_yaw_3" init="0.0"/>
+    <xacro:rc name="platform_x" init="0.0"/>
+    <xacro:rc name="platform_y" init="0.0"/>
+    <xacro:rc name="platform_z" init="-0.45"/>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find delta_robot)/config/controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+</robot>

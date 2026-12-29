@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(delta_robot)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY urdf config launch DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/delta_kinematics.py DESTINATION lib/${PROJECT_NAME})
+ament_package()
