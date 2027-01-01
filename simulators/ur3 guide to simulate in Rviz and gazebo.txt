@@ -21,3 +21,20 @@ python3 ur3_move.py
 Inverse kinematics with MoveIt
 
 ros2 launch ur_simulation_gz ur_sim_moveit.launch.py ur_type:=ur3e
+
+Simulation in Gazebo
+
+Terminal 1: install (once), then start the simulation
+
+sudo apt update
+sudo apt install ros-lyrical-ur-simulation-gz
+source /opt/ros/lyrical/setup.bash
+ros2 launch ur_simulation_gz ur_sim_control.launch.py ur_type:=ur3e launch_rviz:=false
+
+
+Terminal 2: move the robot
+
+Go to the folder where you saved ur3_move.py, then run:
+
+source /opt/ros/lyrical/setup.bash
+python3 ur3_move.py

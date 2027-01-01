@@ -1,0 +1,4 @@
+.vscode/
+gazebo/.vscode/
+**/__pycache__/
+*.pyc

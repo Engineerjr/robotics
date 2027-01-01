@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="ned2_educational">
+  <material name="blue"><color rgba="0.12 0.35 0.72 1"/></material>
+  <material name="silver"><color rgba="0.65 0.68 0.72 1"/></material>
+  <material name="dark"><color rgba="0.12 0.14 0.17 1"/></material>
+  <material name="orange"><color rgba="0.95 0.32 0.06 1"/></material>
+
+  <link name="base_link">
+    <inertial><mass value="3"/><inertia ixx="0.02" ixy="0" ixz="0" iyy="0.02" iyz="0" izz="0.03"/></inertial>
+    <visual><geometry><cylinder radius="0.095" length="0.12"/></geometry><material name="dark"/></visual>
+    <collision><geometry><cylinder radius="0.095" length="0.12"/></geometry></collision>
+  </link>
+
+  <xacro:macro name="arm_link" params="name length radius material mass">
+    <link name="${name}">
+      <inertial><origin xyz="0 0 ${length/2}"/><mass value="${mass}"/><inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.005"/></inertial>
+      <visual><origin xyz="0 0 ${length/2}"/><geometry><cylinder radius="${radius}" length="${length}"/></geometry><material name="${material}"/></visual>
+      <collision><origin xyz="0 0 ${length/2}"/><geometry><cylinder radius="${radius}" length="${length}"/></geometry></collision>
+    </link>
+  </xacro:macro>
+
+  <xacro:arm_link name="link_1" length="0.22" radius="0.065" material="blue" mass="1.5"/>
+  <xacro:arm_link name="link_2" length="0.24" radius="0.045" material="silver" mass="1.2"/>
+  <xacro:arm_link name="link_3" length="0.20" radius="0.040" material="blue" mass="0.9"/>
+  <xacro:arm_link name="link_4" length="0.13" radius="0.035" material="silver" mass="0.5"/>
+  <xacro:arm_link name="link_5" length="0.11" radius="0.032" material="blue" mass="0.4"/>
+  <xacro:arm_link name="link_6" length="0.09" radius="0.030" material="silver" mass="0.3"/>
+
+  <joint name="joint_1" type="revolute"><parent link="base_link"/><child link="link_1"/><origin xyz="0 0 0.12"/><axis xyz="0 0 1"/><limit lower="-3.14" upper="3.14" effort="35" velocity="1.5"/><dynamics damping="0.5"/></joint>
+  <joint name="joint_2" type="revolute"><parent link="link_1"/><child link="link_2"/><origin xyz="0 0 0.22"/><axis xyz="0 1 0"/><limit lower="-2.2" upper="2.2" effort="35" velocity="1.5"/><dynamics damping="0.5"/></joint>
+  <joint name="joint_3" type="revolute"><parent link="link_2"/><child link="link_3"/><origin xyz="0 0 0.24"/><axis xyz="0 1 0"/><limit lower="-2.4" upper="2.4" effort="25" velocity="1.5"/><dynamics damping="0.4"/></joint>
+  <joint name="joint_4" type="revolute"><parent link="link_3"/><child link="link_4"/><origin xyz="0 0 0.20"/><axis xyz="1 0 0"/><limit lower="-3.14" upper="3.14" effort="15" velocity="2.0"/><dynamics damping="0.3"/></joint>
+  <joint name="joint_5" type="revolute"><parent link="link_4"/><child link="link_5"/><origin xyz="0 0 0.13"/><axis xyz="0 1 0"/><limit lower="-2.0" upper="2.0" effort="12" velocity="2.0"/><dynamics damping="0.3"/></joint>
+  <joint name="joint_6" type="revolute"><parent link="link_5"/><child link="link_6"/><origin xyz="0 0 0.11"/><axis xyz="1 0 0"/><limit lower="-3.14" upper="3.14" effort="10" velocity="2.0"/><dynamics damping="0.2"/></joint>
+
+  <link name="gripper_base">
+    <inertial><mass value="0.25"/><inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/></inertial>
+    <visual><geometry><box size="0.10 0.09 0.035"/></geometry><material name="dark"/></visual>
+    <collision><geometry><box size="0.10 0.09 0.035"/></geometry></collision>
+  </link>
+  <joint name="tool_to_gripper" type="fixed"><parent link="link_6"/><child link="gripper_base"/><origin xyz="0 0 0.09"/></joint>
+
+  <link name="left_finger">
+    <inertial><mass value="0.08"/><inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/></inertial>
+    <visual><origin xyz="0 0 0.045"/><geometry><box size="0.025 0.025 0.09"/></geometry><material name="orange"/></visual>
+    <collision><origin xyz="0 0 0.045"/><geometry><box size="0.025 0.025 0.09"/></geometry></collision>
+  </link>
+  <link name="right_finger">
+    <inertial><mass value="0.08"/><inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/></inertial>
+    <visual><origin xyz="0 0 0.045"/><geometry><box size="0.025 0.025 0.09"/></geometry><material name="orange"/></visual>
+    <collision><origin xyz="0 0 0.045"/><geometry><box size="0.025 0.025 0.09"/></geometry></collision>
+  </link>
+  <joint name="left_finger_joint" type="prismatic"><parent link="gripper_base"/><child link="left_finger"/><origin xyz="0 0.035 0.015"/><axis xyz="0 1 0"/><limit lower="0" upper="0.035" effort="20" velocity="0.05"/><dynamics damping="2.0"/></joint>
+  <joint name="right_finger_joint" type="prismatic"><parent link="gripper_base"/><child link="right_finger"/><origin xyz="0 0.035 0.015"/><axis xyz="0 -1 0"/><limit lower="0" upper="0.035" effort="20" velocity="0.05"/><dynamics damping="2.0"/></joint>
+
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware><plugin>gz_ros2_control/GazeboSimSystem</plugin></hardware>
+    <joint name="joint_1"><command_interface name="position"/><state_interface name="position"/><state_interface name="velocity"/></joint>
+    <joint name="joint_2"><command_interface name="position"/><state_interface name="position"/><state_interface name="velocity"/></joint>
+    <joint name="joint_3"><command_interface name="position"/><state_interface name="position"/><state_interface name="velocity"/></joint>
+    <joint name="joint_4"><command_interface name="position"/><state_interface name="position"/><state_interface name="velocity"/></joint>
+    <joint name="joint_5"><command_interface name="position"/><state_interface name="position"/><state_interface name="velocity"/></joint>
+    <joint name="joint_6"><command_interface name="position"/><state_interface name="position"/><state_interface name="velocity"/></joint>
+    <joint name="left_finger_joint"><command_interface name="position"/><state_interface name="position"/><state_interface name="velocity"/></joint>
+    <joint name="right_finger_joint"><command_interface name="position"/><state_interface name="position"/><state_interface name="velocity"/></joint>
+  </ros2_control>
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find ned2_pick_place)/config/controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+</robot>
